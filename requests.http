@@ -1,4 +1,4 @@
-### Gmail Automation Platform — sample requests
+### Gmail Automation Platform - sample requests
 ### Install the "REST Client" VS Code extension, then click "Send Request" above any block.
 
 @baseUrl = http://localhost:8000

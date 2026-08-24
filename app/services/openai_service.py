@@ -7,7 +7,7 @@ translation, and auto-reply drafting.
 
 The Responses API is used (not the older Chat Completions API) per project
 requirements. Structured data is requested as strict JSON and parsed
-defensively, since model output — even when instructed — can occasionally
+defensively, since model output - even when instructed - can occasionally
 deviate.
 """
 
@@ -55,7 +55,8 @@ class OpenAIService:
         """Call the Responses API, requesting a strict JSON object back."""
         response = self.client.responses.create(
             model=self.settings.OPENAI_MODEL,
-            instructions=instructions + "\n\nRespond with ONLY valid JSON. No markdown, no commentary.",
+            instructions=instructions
+            + "\n\nRespond with ONLY valid JSON. No markdown, no commentary.",
             input=input_text,
             text={"format": {"type": "json_object"}},
         )
@@ -63,7 +64,10 @@ class OpenAIService:
         try:
             return json.loads(raw)
         except json.JSONDecodeError:
-            logger.warning("OpenAI response was not valid JSON, attempting cleanup. Raw: %s", raw[:200])
+            logger.warning(
+                "OpenAI response was not valid JSON, attempting cleanup. Raw: %s",
+                raw[:200],
+            )
             cleaned = raw.strip("`").removeprefix("json").strip()
             return json.loads(cleaned)
 
@@ -140,12 +144,16 @@ class OpenAIService:
     # ------------------------------------------------------------------
     # Feature: Auto-reply
     # ------------------------------------------------------------------
-    def generate_reply(self, subject: str, body: str, sender: str, tone: str = "professional") -> str:
+    def generate_reply(
+        self, subject: str, body: str, sender: str, tone: str = "professional"
+    ) -> str:
         instructions = (
             f"You draft email replies in a {tone} tone on behalf of the user. "
             "Write a complete, ready-to-send reply body (no subject line, no markdown). "
             "Keep it concise, address the sender's points directly, and sign off politely. "
             "Do not fabricate specific facts, dates, or commitments not present in the original email."
         )
-        input_text = f"Original email from: {sender}\nSubject: {subject}\n\nBody:\n{body[:5000]}"
+        input_text = (
+            f"Original email from: {sender}\nSubject: {subject}\n\nBody:\n{body[:5000]}"
+        )
         return self._run(instructions, input_text)

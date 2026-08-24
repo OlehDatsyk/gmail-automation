@@ -7,7 +7,7 @@ Gmail, and why the flow works the way it does.
 
 Google never lets third-party apps use your Gmail password directly. Instead,
 apps use **OAuth 2.0**: you log in on Google's own site, approve specific
-permissions ("scopes"), and Google hands the app a **token** — not your
+permissions ("scopes"), and Google hands the app a **token** - not your
 password. The app can only do what the token's scopes allow, and you can
 revoke it at any time from your Google Account settings without changing your
 password.
@@ -45,13 +45,13 @@ password.
 3. Google redirects back to **`GET /auth/google/callback?code=...`**.
 4. `GmailService.exchange_code_for_token()` exchanges that one-time code for
    an **access token** (short-lived, ~1 hour) and a **refresh token**
-   (long-lived — used to silently get new access tokens without asking you
+   (long-lived - used to silently get new access tokens without asking you
    to log in again).
 5. Both tokens are written to `data/token.json` (path configurable via
-   `GOOGLE_TOKEN_STORE_PATH`). This file is in `.gitignore` — never commit it.
+   `GOOGLE_TOKEN_STORE_PATH`). This file is in `.gitignore` - never commit it.
 6. On every subsequent Gmail API call, `GmailService._load_credentials()`
    reads this file and automatically refreshes the access token if it has
-   expired, using the refresh token — no user interaction required.
+   expired, using the refresh token - no user interaction required.
 
 ## Scopes requested
 
@@ -90,5 +90,5 @@ Doing so invalidates the refresh token; you'll need to log in again via
 - Never commit `.env` or `data/token.json` to Git (`.gitignore` already
   excludes both).
 - In production, store tokens in an encrypted secret store rather than a
-  plain JSON file — the file-based approach here is intentionally simple for
+  plain JSON file - the file-based approach here is intentionally simple for
   local development and small personal deployments.

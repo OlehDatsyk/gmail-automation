@@ -3,7 +3,7 @@ Domain entities.
 
 These are plain, framework-agnostic representations of the core business
 concepts in this application. They do not depend on FastAPI, Gmail, or
-OpenAI — that keeps the domain layer testable and portable, per Clean
+OpenAI - that keeps the domain layer testable and portable, per Clean
 Architecture principles.
 """
 

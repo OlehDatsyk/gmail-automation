@@ -1,6 +1,6 @@
 """Unit tests for CategorizerService using mocked Gmail/OpenAI dependencies.
 
-No real network calls are made — Gmail and OpenAI are replaced with simple
+No real network calls are made - Gmail and OpenAI are replaced with simple
 stand-ins, keeping these tests fast and free.
 """
 
@@ -41,7 +41,9 @@ def test_categorize_returns_expected_classification(sample_message: EmailMessage
     repository = MagicMock()
 
     service = CategorizerService(
-        gmail_service=gmail_service, openai_service=openai_service, repository=repository
+        gmail_service=gmail_service,
+        openai_service=openai_service,
+        repository=repository,
     )
 
     result = service.categorize("msg-123")

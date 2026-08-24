@@ -3,7 +3,7 @@ Email feature routes.
 
 Implements the seven core features: read, summarize, categorize, auto-reply,
 extract tasks, translate, and label. Each endpoint is intentionally narrow
-and single-purpose, in keeping with the modular-services architecture — the
+and single-purpose, in keeping with the modular-services architecture - the
 routes themselves only translate HTTP <-> service calls.
 """
 
@@ -71,7 +71,11 @@ async def list_emails(
 ) -> ListEmailsResponse:
     try:
         settings = get_settings()
-        limit = min(max_results, settings.MAX_EMAILS_PER_FETCH) if settings.MAX_EMAILS_PER_FETCH else max_results
+        limit = (
+            min(max_results, settings.MAX_EMAILS_PER_FETCH)
+            if settings.MAX_EMAILS_PER_FETCH
+            else max_results
+        )
         messages = gmail_service.list_messages(max_results=limit, query=query)
     except GmailAuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
@@ -85,7 +89,11 @@ async def list_emails(
     )
 
 
-@router.get("/{message_id}", response_model=EmailMessageResponse, summary="Get a single email by ID")
+@router.get(
+    "/{message_id}",
+    response_model=EmailMessageResponse,
+    summary="Get a single email by ID",
+)
 async def get_email(
     message_id: str, gmail_service: GmailService = Depends(get_gmail_service)
 ) -> EmailMessageResponse:
@@ -101,9 +109,12 @@ async def get_email(
 # ------------------------------------------------------------------------
 # 2. Summarize Emails
 # ------------------------------------------------------------------------
-@router.post("/summarize", response_model=SummarizeResponse, summary="Summarize an email")
+@router.post(
+    "/summarize", response_model=SummarizeResponse, summary="Summarize an email"
+)
 async def summarize_email(
-    payload: SummarizeRequest, service: SummarizerService = Depends(get_summarizer_service)
+    payload: SummarizeRequest,
+    service: SummarizerService = Depends(get_summarizer_service),
 ) -> SummarizeResponse:
     try:
         result = service.summarize(payload.message_id)
@@ -113,19 +124,26 @@ async def summarize_email(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception("Summarization failed")
-        raise HTTPException(status_code=502, detail=f"AI processing error: {exc}") from exc
+        raise HTTPException(
+            status_code=502, detail=f"AI processing error: {exc}"
+        ) from exc
 
     return SummarizeResponse(
-        message_id=result.message_id, summary=result.summary, key_points=result.key_points
+        message_id=result.message_id,
+        summary=result.summary,
+        key_points=result.key_points,
     )
 
 
 # ------------------------------------------------------------------------
 # 3. Categorize Emails
 # ------------------------------------------------------------------------
-@router.post("/categorize", response_model=CategorizeResponse, summary="Categorize an email")
+@router.post(
+    "/categorize", response_model=CategorizeResponse, summary="Categorize an email"
+)
 async def categorize_email(
-    payload: CategorizeRequest, service: CategorizerService = Depends(get_categorizer_service)
+    payload: CategorizeRequest,
+    service: CategorizerService = Depends(get_categorizer_service),
 ) -> CategorizeResponse:
     try:
         result = service.categorize(payload.message_id)
@@ -135,7 +153,9 @@ async def categorize_email(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception("Categorization failed")
-        raise HTTPException(status_code=502, detail=f"AI processing error: {exc}") from exc
+        raise HTTPException(
+            status_code=502, detail=f"AI processing error: {exc}"
+        ) from exc
 
     return CategorizeResponse(
         message_id=result.message_id,
@@ -148,12 +168,19 @@ async def categorize_email(
 # ------------------------------------------------------------------------
 # 4. Auto Reply
 # ------------------------------------------------------------------------
-@router.post("/auto-reply", response_model=AutoReplyResponse, summary="Draft (and optionally send) an AI reply")
+@router.post(
+    "/auto-reply",
+    response_model=AutoReplyResponse,
+    summary="Draft (and optionally send) an AI reply",
+)
 async def auto_reply(
-    payload: AutoReplyRequest, service: AutoReplyService = Depends(get_auto_reply_service)
+    payload: AutoReplyRequest,
+    service: AutoReplyService = Depends(get_auto_reply_service),
 ) -> AutoReplyResponse:
     try:
-        draft, sent = service.draft_and_send(payload.message_id, tone=payload.tone, send=payload.send)
+        draft, sent = service.draft_and_send(
+            payload.message_id, tone=payload.tone, send=payload.send
+        )
     except GmailAuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except ValueError as exc:
@@ -163,16 +190,24 @@ async def auto_reply(
         raise HTTPException(status_code=502, detail=f"Processing error: {exc}") from exc
 
     return AutoReplyResponse(
-        message_id=draft.message_id, reply_body=draft.reply_body, tone=draft.tone, sent=sent
+        message_id=draft.message_id,
+        reply_body=draft.reply_body,
+        tone=draft.tone,
+        sent=sent,
     )
 
 
 # ------------------------------------------------------------------------
 # 5. Extract Tasks
 # ------------------------------------------------------------------------
-@router.post("/extract-tasks", response_model=ExtractTasksResponse, summary="Extract action items from an email")
+@router.post(
+    "/extract-tasks",
+    response_model=ExtractTasksResponse,
+    summary="Extract action items from an email",
+)
 async def extract_tasks(
-    payload: ExtractTasksRequest, service: TaskExtractionService = Depends(get_task_extraction_service)
+    payload: ExtractTasksRequest,
+    service: TaskExtractionService = Depends(get_task_extraction_service),
 ) -> ExtractTasksResponse:
     try:
         result = service.extract(payload.message_id)
@@ -182,12 +217,16 @@ async def extract_tasks(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception("Task extraction failed")
-        raise HTTPException(status_code=502, detail=f"AI processing error: {exc}") from exc
+        raise HTTPException(
+            status_code=502, detail=f"AI processing error: {exc}"
+        ) from exc
 
     return ExtractTasksResponse(
         message_id=result.message_id,
         tasks=[
-            ExtractedTaskItem(description=t.description, due_date=t.due_date, priority=t.priority)
+            ExtractedTaskItem(
+                description=t.description, due_date=t.due_date, priority=t.priority
+            )
             for t in result.tasks
         ],
     )
@@ -196,19 +235,26 @@ async def extract_tasks(
 # ------------------------------------------------------------------------
 # 6. Translate Emails
 # ------------------------------------------------------------------------
-@router.post("/translate", response_model=TranslateResponse, summary="Translate an email")
+@router.post(
+    "/translate", response_model=TranslateResponse, summary="Translate an email"
+)
 async def translate_email(
-    payload: TranslateRequest, service: TranslationService = Depends(get_translation_service)
+    payload: TranslateRequest,
+    service: TranslationService = Depends(get_translation_service),
 ) -> TranslateResponse:
     try:
-        result = service.translate(payload.message_id, target_language=payload.target_language)
+        result = service.translate(
+            payload.message_id, target_language=payload.target_language
+        )
     except GmailAuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception("Translation failed")
-        raise HTTPException(status_code=502, detail=f"AI processing error: {exc}") from exc
+        raise HTTPException(
+            status_code=502, detail=f"AI processing error: {exc}"
+        ) from exc
 
     return TranslateResponse(
         message_id=result.message_id,
@@ -221,7 +267,11 @@ async def translate_email(
 # ------------------------------------------------------------------------
 # 7. Label Emails
 # ------------------------------------------------------------------------
-@router.post("/label", response_model=LabelEmailResponse, summary="Apply a Gmail label to an email")
+@router.post(
+    "/label",
+    response_model=LabelEmailResponse,
+    summary="Apply a Gmail label to an email",
+)
 async def label_email(
     payload: LabelEmailRequest, service: LabelingService = Depends(get_labeling_service)
 ) -> LabelEmailResponse:
@@ -235,13 +285,17 @@ async def label_email(
         logger.exception("Labeling failed")
         raise HTTPException(status_code=502, detail=f"Gmail API error: {exc}") from exc
 
-    return LabelEmailResponse(message_id=payload.message_id, label_name=payload.label_name, applied=applied)
+    return LabelEmailResponse(
+        message_id=payload.message_id, label_name=payload.label_name, applied=applied
+    )
 
 
 # ------------------------------------------------------------------------
-# History (SQLite-backed) — useful for dashboards / automation debugging
+# History (SQLite-backed) - useful for dashboards / automation debugging
 # ------------------------------------------------------------------------
-@router.get("/history/recent", summary="List recently processed emails from the local database")
+@router.get(
+    "/history/recent", summary="List recently processed emails from the local database"
+)
 async def recent_history(
     limit: int = Query(default=20, ge=1, le=100),
     repository: EmailRepository = Depends(get_email_repository),

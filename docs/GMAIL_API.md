@@ -22,7 +22,7 @@ service = build("gmail", "v1", credentials=creds)
 GET https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:unread&maxResults=10
 ```
 
-The `list` endpoint only returns message **IDs** — not content. This project
+The `list` endpoint only returns message **IDs** - not content. This project
 calls `messages.list`, then calls `messages.get` for each ID to fetch full
 content. The `q` parameter accepts standard [Gmail search operators](https://support.google.com/mail/answer/7190),
 e.g. `is:unread`, `from:boss@example.com`, `subject:invoice`, `newer_than:2d`.
@@ -34,7 +34,7 @@ GET https://gmail.googleapis.com/gmail/v1/users/me/messages/{id}?format=full
 ```
 
 Returns headers, MIME structure, and base64url-encoded body parts. Gmail
-messages are MIME multipart — the body can be nested across `text/plain` and
+messages are MIME multipart - the body can be nested across `text/plain` and
 `text/html` parts, sometimes with attachments. `GmailService._extract_body()`
 recursively walks the MIME tree and prefers `text/plain`, falling back to
 `text/html` if no plain-text part exists.
@@ -64,10 +64,10 @@ same conversation.
 
 Gmail labels are how folders/tags work. Two calls are involved:
 
-1. **`labels.list`** — check if a label with the given name already exists
+1. **`labels.list`** - check if a label with the given name already exists
    (label names are case-insensitive for this comparison in our code, but
    Gmail itself is case-sensitive on the label ID).
-2. **`labels.create`** — create it if not, with:
+2. **`labels.create`** - create it if not, with:
    ```json
    {
      "name": "Work",
@@ -75,7 +75,7 @@ Gmail labels are how folders/tags work. Two calls are involved:
      "messageListVisibility": "show"
    }
    ```
-3. **`messages.modify`** — apply the label's ID to a message:
+3. **`messages.modify`** - apply the label's ID to a message:
    ```json
    { "addLabelIds": ["Label_123"] }
    ```

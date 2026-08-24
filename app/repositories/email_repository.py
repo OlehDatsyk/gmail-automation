@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 class EmailRepository:
     """Data-access layer for the `processed_emails`, `automation_logs`, and
-    `extracted_tasks` tables. Kept free of business logic — callers (services)
+    `extracted_tasks` tables. Kept free of business logic - callers (services)
     decide what to store and when.
     """
 
@@ -62,7 +62,9 @@ class EmailRepository:
             )
         logger.debug("Saved processed email record for message_id=%s", message_id)
 
-    def save_extracted_tasks(self, message_id: str, tasks: list[dict[str, Any]]) -> None:
+    def save_extracted_tasks(
+        self, message_id: str, tasks: list[dict[str, Any]]
+    ) -> None:
         if not tasks:
             return
         with get_connection() as conn:
@@ -98,7 +100,12 @@ class EmailRepository:
                 """,
                 (source, action, message_id, status, detail),
             )
-        logger.info("Automation event logged: source=%s action=%s status=%s", source, action, status)
+        logger.info(
+            "Automation event logged: source=%s action=%s status=%s",
+            source,
+            action,
+            status,
+        )
 
     def get_processed_email(self, message_id: str) -> dict[str, Any] | None:
         with get_connection() as conn:
@@ -110,6 +117,7 @@ class EmailRepository:
     def list_recent_processed_emails(self, limit: int = 20) -> list[dict[str, Any]]:
         with get_connection() as conn:
             rows = conn.execute(
-                "SELECT * FROM processed_emails ORDER BY processed_at DESC LIMIT ?", (limit,)
+                "SELECT * FROM processed_emails ORDER BY processed_at DESC LIMIT ?",
+                (limit,),
             ).fetchall()
             return [dict(row) for row in rows]

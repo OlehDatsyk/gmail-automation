@@ -39,7 +39,7 @@ so this application can access Gmail on your behalf.
    http://localhost:8000/auth/google/callback
    ```
    (Match this exactly to `GOOGLE_REDIRECT_URI` in your `.env` file. If you deploy the app elsewhere, add that URL too.)
-6. Click **Create**. A dialog shows your **Client ID** and **Client Secret** — copy both.
+6. Click **Create**. A dialog shows your **Client ID** and **Client Secret** - copy both.
 
 ## 5. Add credentials to your `.env` file
 
@@ -51,7 +51,7 @@ GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 
 ## 6. Publishing status and quotas
 
-- While in **Testing** mode, tokens expire after 7 days and only test users can log in — this is fine for development.
+- While in **Testing** mode, tokens expire after 7 days and only test users can log in - this is fine for development.
 - To allow any Gmail user to authenticate, click **Publish App** on the OAuth consent screen. Google may require verification for sensitive scopes (like `gmail.modify`) if you plan to make the app public; for personal/internal use, Testing mode is sufficient indefinitely as long as you keep re-adding yourself as a test user (test users do not expire).
 - The Gmail API free tier quota (1 billion quota units/day) is far more than a personal automation tool will ever use.
 

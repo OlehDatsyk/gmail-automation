@@ -1,5 +1,5 @@
 """
-Gmail Automation Platform — FastAPI application entrypoint.
+Gmail Automation Platform - FastAPI application entrypoint.
 
 Run locally with:
     uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -36,7 +36,9 @@ async def lifespan(app: FastAPI):
     init_db()
 
     if not settings.OPENAI_API_KEY:
-        logger.warning("OPENAI_API_KEY is not set. AI features will fail until it is configured in .env.")
+        logger.warning(
+            "OPENAI_API_KEY is not set. AI features will fail until it is configured in .env."
+        )
     if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
         logger.warning(
             "GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set. "
@@ -56,7 +58,7 @@ def create_app() -> FastAPI:
         description=(
             "A production-ready Gmail automation platform: read, summarize, categorize, "
             "auto-reply, extract tasks from, translate, and label emails using the OpenAI "
-            "Responses API — with first-class integration hooks for n8n, Zapier, and Make."
+            "Responses API - with first-class integration hooks for n8n, Zapier, and Make."
         ),
         version=__version__,
         lifespan=lifespan,
@@ -76,7 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
 
     # Feature endpoints are protected by the optional API key
-    # (enforced only if API_KEY is set in .env — see app/core/security.py).
+    # (enforced only if API_KEY is set in .env - see app/core/security.py).
     app.include_router(emails.router, dependencies=[Depends(verify_api_key)])
 
     # Automation endpoints are called by n8n/Zapier/Make and use their own

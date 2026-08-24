@@ -17,7 +17,7 @@ Two integration patterns are supported:
 
 `POST /automation/process-inbox` is a convenience endpoint that runs the
 full pipeline (categorize -> summarize -> label -> optional auto-reply)
-across the most recent unread emails in one call — ideal for a scheduled
+across the most recent unread emails in one call - ideal for a scheduled
 n8n/Make workflow or a cron job.
 """
 
@@ -38,7 +38,11 @@ from app.api.deps import (
 )
 from app.core.security import verify_webhook_secret
 from app.repositories.database import get_connection
-from app.schemas.email import ProcessedEmailResult, ProcessEmailRequest, ProcessEmailResponse
+from app.schemas.email import (
+    ProcessedEmailResult,
+    ProcessEmailRequest,
+    ProcessEmailResponse,
+)
 from app.schemas.automation import WebhookEmailEvent, WebhookEmailEventResult
 from app.services.auto_reply_service import AutoReplyService
 from app.services.categorizer_service import CategorizerService
@@ -87,7 +91,9 @@ async def automation_webhook(
             result.tasks = [task.description for task in t.tasks]
 
         if "translate" in actions:
-            tr = translator.translate(payload.message_id, target_language=payload.target_language)
+            tr = translator.translate(
+                payload.message_id, target_language=payload.target_language
+            )
             result.translated_text = tr.translated_text
 
         if "auto_reply" in actions:
@@ -124,7 +130,9 @@ async def process_inbox(
     auto_replier: AutoReplyService = Depends(get_auto_reply_service),
 ) -> ProcessEmailResponse:
     try:
-        messages = gmail_service.list_messages(max_results=payload.max_results, query="is:unread")
+        messages = gmail_service.list_messages(
+            max_results=payload.max_results, query="is:unread"
+        )
     except GmailAuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
@@ -146,7 +154,9 @@ async def process_inbox(
 
             reply_sent = False
             if payload.auto_reply:
-                _draft, reply_sent = auto_replier.draft_and_send(message.message_id, send=True)
+                _draft, reply_sent = auto_replier.draft_and_send(
+                    message.message_id, send=True
+                )
 
             results.append(
                 ProcessedEmailResult(
@@ -160,13 +170,18 @@ async def process_inbox(
                 )
             )
         except Exception:  # noqa: BLE001
-            logger.exception("Failed to process message_id=%s; skipping.", message.message_id)
+            logger.exception(
+                "Failed to process message_id=%s; skipping.", message.message_id
+            )
             continue
 
     return ProcessEmailResponse(processed_count=len(results), results=results)
 
 
-@router.get("/logs/recent", summary="List recent automation events (for debugging n8n/Zapier/Make integrations)")
+@router.get(
+    "/logs/recent",
+    summary="List recent automation events (for debugging n8n/Zapier/Make integrations)",
+)
 async def recent_automation_logs(limit: int = 20) -> dict:
     with get_connection() as conn:
         rows = conn.execute(

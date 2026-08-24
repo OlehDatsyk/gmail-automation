@@ -1,4 +1,4 @@
-"""Health check endpoint — useful for uptime monitors and n8n/Zapier/Make connectivity tests."""
+"""Health check endpoint - useful for uptime monitors and n8n/Zapier/Make connectivity tests."""
 
 from __future__ import annotations
 

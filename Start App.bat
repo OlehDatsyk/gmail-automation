@@ -3,9 +3,9 @@ setlocal enabledelayedexpansion
 title Gmail Automation Platform - Launcher
 cd /d "%~dp0"
 
-echo ============================================================
-echo   Gmail Automation Platform - Startup
-echo ============================================================
+echo =================================================================
+echo   Gmail Automation Platform - Startup (Was made by Oleh Datsyk)
+echo =================================================================
 echo.
 
 REM ---------------------------------------------------------------
