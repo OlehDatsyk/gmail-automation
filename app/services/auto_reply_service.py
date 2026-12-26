@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from app.domain.entities import AutoReplyDraft
+from app.domain.entities import AutoReplyDraft, EmailMessage
 from app.repositories.email_repository import EmailRepository
 from app.services.gmail_service import GmailService
 from app.services.openai_service import OpenAIService
@@ -26,17 +26,11 @@ class AutoReplyService:
         self.repository = repository or EmailRepository()
 
     def draft_reply(self, message_id: str, tone: str = "professional") -> AutoReplyDraft:
-        message = self.gmail_service.get_message(message_id)
-        if not message:
-            raise ValueError(f"Email with id '{message_id}' was not found.")
-
-        reply_body = self.openai_service.generate_reply(
-            subject=message.subject, body=message.body, sender=message.sender, tone=tone
-        )
-        return AutoReplyDraft(message_id=message_id, reply_body=reply_body, tone=tone)
+        return self._draft(self._get_message(message_id), tone)
 
     def draft_and_send(self, message_id: str, tone: str = "professional", send: bool = False) -> tuple[AutoReplyDraft, bool]:
-        draft = self.draft_reply(message_id, tone=tone)
+        message = self._get_message(message_id)
+        draft = self._draft(message, tone)
         sent = False
         if send:
             self.gmail_service.send_reply(message_id, draft.reply_body)
@@ -50,3 +44,15 @@ class AutoReplyService:
         )
         logger.info("Auto-reply drafted for message_id=%s (sent=%s)", message_id, sent)
         return draft, sent
+
+    def _get_message(self, message_id: str) -> EmailMessage:
+        message = self.gmail_service.get_message(message_id)
+        if not message:
+            raise ValueError(f"Email with id '{message_id}' was not found.")
+        return message
+
+    def _draft(self, message: EmailMessage, tone: str) -> AutoReplyDraft:
+        reply_body = self.openai_service.generate_reply(
+            subject=message.subject, body=message.body, sender=message.sender, tone=tone
+        )
+        return AutoReplyDraft(message_id=message.message_id, reply_body=reply_body, tone=tone)
