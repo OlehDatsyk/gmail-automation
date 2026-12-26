@@ -6,7 +6,6 @@ token file by pointing everything at a temporary directory.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
